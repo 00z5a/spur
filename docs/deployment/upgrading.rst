@@ -13,6 +13,22 @@ and the Ansible playbooks that upgrade a running cluster with or without an outa
    binaries on disk — it does **not** restart the daemons. The drain-aware, jobs-preserving
    cluster path is the Ansible ``rolling_upgrade.yml`` playbook (see below).
 
+AI NIC physical functions with virtual functions
+------------------------------------------------
+
+``spurd`` no longer schedules an AI NIC physical function whose virtual
+functions are enabled (``sriov_numvfs`` above 0); it schedules only the virtual
+functions, as the AMD network device plugin does (:doc:`/admin-guide/ai-nics`).
+On such a node, ``Gres=`` in ``scontrol show node`` stops listing ``nic`` after
+``spurd`` is upgraded, and jobs that request ``--gres=nic`` no longer start
+there. Request ``--gres=vnic`` instead. A job that holds the physical function
+when ``spurd`` is upgraded keeps it until it ends. To keep scheduling the
+physical function, list it in an on-disk CDI spec of kind ``amd.com/nic``.
+
+**Rollback.** An older ``spurd`` schedules the physical function and its virtual
+functions again, so one job can hold the card while another holds one of its
+virtual functions.
+
 Preemption accounting compatibility
 -----------------------------------
 
